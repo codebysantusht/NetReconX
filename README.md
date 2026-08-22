@@ -1,4 +1,5 @@
 # NetReconX
+[![NetReconX CI](https://github.com/codebysantusht/NetReconX/actions/workflows/ci.yml/badge.svg)](https://github.com/codebysantusht/NetReconX/actions/workflows/ci.yml)
 
 ## Network Reconnaissance & Vulnerability Assessment Framework
 
