@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        NetReconX - Scan Details
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for(
+            'static',
+            filename='style.css'
+        ) }}"
+    >
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+
+    <!-- =================================
+         Header
+         ================================= -->
+
+    <header class="hero">
+
+        <h1>
+            NetReconX
+        </h1>
+
+        <p>
+            Scan Assessment Details
+        </p>
+
+    </header>
+
+
+    <!-- =================================
+         Navigation
+         ================================= -->
+
+    <nav class="top-nav">
+
+        <a href="{{ url_for('index') }}">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('history') }}">
+            Scan History
+        </a>
+
+    </nav>
+
+
+    <!-- =================================
+         Scan Information
+         ================================= -->
+
+    <section class="card">
+
+        <h2>
+            Scan #{{ scan[0] }}
+        </h2>
+
+        <p class="description">
+            Network reconnaissance assessment
+            details.
+        </p>
+
+
+        <div class="finding-details">
+
+            <p>
+                <strong>
+                    Target
+                </strong>
+                <br>
+                <code>
+                    {{ scan[1] }}
+                </code>
+            </p>
+
+
+            <p>
+                <strong>
+                    Scan Date
+                </strong>
+                <br>
+                {{ scan[2] }}
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================
+         Statistics
+         ================================= -->
+
+    <section class="stats">
+
+
+        <div class="stat">
+
+            <h3>
+                {{ open_ports }}
+            </h3>
+
+            <p>
+                Open Ports
+            </p>
+
+        </div>
+
+
+        <div class="stat">
+
+            <h3>
+                {{ findings|length }}
+            </h3>
+
+            <p>
+                Findings
+            </p>
+
+        </div>
+
+
+        <div class="stat">
+
+            <h3>
+                {{ high }}
+            </h3>
+
+            <p>
+                High Risk
+            </p>
+
+        </div>
+
+
+        <div class="stat">
+
+            <h3>
+                {{ critical }}
+            </h3>
+
+            <p>
+                Critical
+            </p>
+
+        </div>
+
+
+    </section>
+
+
+    <!-- =================================
+         Severity Overview
+         ================================= -->
+
+    <section class="card">
+
+        <h2>
+            Risk Summary
+        </h2>
+
+
+        <div class="risk-grid">
+
+
+            <div class="risk critical">
+
+                <strong>
+                    {{ critical }}
+                </strong>
+
+                <span>
+                    Critical
+                </span>
+
+            </div>
+
+
+            <div class="risk high">
+
+                <strong>
+                    {{ high }}
+                </strong>
+
+                <span>
+                    High
+                </span>
+
+            </div>
+
+
+            <div class="risk medium">
+
+                <strong>
+                    {{ medium }}
+                </strong>
+
+                <span>
+                    Medium
+                </span>
+
+            </div>
+
+
+            <div class="risk low">
+
+                <strong>
+                    {{ low }}
+                </strong>
+
+                <span>
+                    Low
+                </span>
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================
+         Open Ports
+         ================================= -->
+
+    <section class="card">
+
+        <h2>
+            Open Ports & Services
+        </h2>
+
+
+        {% if ports %}
+
+        <div class="table-container">
+
+            <table class="history-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Port
+                        </th>
+
+                        <th>
+                            Protocol
+                        </th>
+
+                        <th>
+                            State
+                        </th>
+
+                        <th>
+                            Service
+                        </th>
+
+                        <th>
+                            Version
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                {% for port in ports %}
+
+                    <tr>
+
+                        <td>
+                            <strong>
+                                {{ port[1] }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            {{ port[2] }}
+                        </td>
+
+                        <td>
+                            {{ port[3] }}
+                        </td>
+
+                        <td>
+                            {{ port[4] }}
+                        </td>
+
+                        <td>
+                            {{ port[5] }}
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <p class="none">
+            No ports found.
+        </p>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- =================================
+         Security Findings
+         ================================= -->
+
+    <section class="card">
+
+        <h2>
+            Security Findings
+        </h2>
+
+
+        {% if findings %}
+
+
+        {% for finding in findings %}
+
+
+        <div class="finding">
+
+
+            <div class="finding-title">
+
+
+                <span
+                    class="severity {{ finding[3]|lower }}"
+                >
+
+                    {{ finding[3] }}
+
+                </span>
+
+
+                <h3>
+                    {{ finding[4] }}
+                </h3>
+
+
+            </div>
+
+
+            <div class="finding-details">
+
+
+                <p>
+
+                    <strong>
+                        Host
+                    </strong>
+
+                    <br>
+
+                    {{ finding[0] }}
+
+                </p>
+
+
+                <p>
+
+                    <strong>
+                        Port
+                    </strong>
+
+                    <br>
+
+                    {{ finding[1] }}
+
+                </p>
+
+
+                <p>
+
+                    <strong>
+                        Type
+                    </strong>
+
+                    <br>
+
+                    {{ finding[2] }}
+
+                </p>
+
+
+                <p>
+
+                    <strong>
+                        Service
+                    </strong>
+
+                    <br>
+
+                    {{ finding[5] }}
+
+                </p>
+
+
+                <p>
+
+                    <strong>
+                        Version
+                    </strong>
+
+                    <br>
+
+                    {{ finding[6] }}
+
+                </p>
+
+
+                <p>
+
+                    <strong>
+                        CVEs
+                    </strong>
+
+                    <br>
+
+                    {{ finding[7] }}
+
+                </p>
+
+
+            </div>
+
+
+        </div>
+
+
+        {% endfor %}
+
+
+        {% else %}
+
+
+        <div class="baseline">
+
+            <strong>
+                No security findings
+            </strong>
+
+            <p>
+                No findings were recorded
+                for this scan.
+            </p>
+
+        </div>
+
+
+        {% endif %}
+
+
+    </section>
+
+
+    <!-- =================================
+         Back
+         ================================= -->
+
+    <div style="margin-top: 20px;">
+
+        <a
+            class="button"
+            href="{{ url_for('history') }}"
+        >
+
+            ← Back to Scan History
+
+        </a>
+
+    </div>
+
+
+</div>
+
+</body>
+
+</html>

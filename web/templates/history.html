@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        NetReconX - Scan History
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for(
+            'static',
+            filename='style.css'
+        ) }}"
+    >
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+
+    <!-- Header -->
+
+    <header class="hero">
+
+        <h1>
+            NetReconX
+        </h1>
+
+        <p>
+            Scan History
+        </p>
+
+    </header>
+
+
+    <!-- History -->
+
+    <div class="card">
+
+
+        <div class="history-header">
+
+
+            <div>
+
+                <h2>
+                    Previous Scans
+                </h2>
+
+                <p class="description">
+
+                    Historical reconnaissance
+                    scans stored in SQLite.
+
+                </p>
+
+            </div>
+
+
+            <a
+                class="button"
+                href="{{ url_for('index') }}"
+            >
+
+                New Scan
+
+            </a>
+
+
+        </div>
+
+
+        {% if scans %}
+
+
+        <div class="table-container">
+
+
+            <table class="history-table">
+
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Scan ID
+                        </th>
+
+                        <th>
+                            Target
+                        </th>
+
+                        <th>
+                            Date
+                        </th>
+
+                        <th>
+                            Ports
+                        </th>
+
+                        <th>
+                            Findings
+                        </th>
+
+                        <th>
+                            Action
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+
+                {% for scan in scans %}
+
+
+                    <tr>
+
+
+                        <td>
+
+                            <strong>
+                                #{{ scan[0] }}
+                            </strong>
+
+                        </td>
+
+
+                        <td>
+
+                            <code>
+                                {{ scan[1] }}
+                            </code>
+
+                        </td>
+
+
+                        <td>
+
+                            {{ scan[2] }}
+
+                        </td>
+
+
+                        <td>
+
+                            {{ scan[3] }}
+
+                        </td>
+
+
+                        <td>
+
+                            <span
+                                class="history-badge"
+                            >
+
+                                {{ scan[4] }}
+
+                            </span>
+
+                        </td>
+
+
+                        <td>
+
+                            <a
+                                class="small-button"
+                                href="{{
+                                    url_for(
+                                        'scan_details',
+                                        scan_id=scan[0]
+                                    )
+                                }}"
+                            >
+
+                                View
+
+                            </a>
+
+                        </td>
+
+
+                    </tr>
+
+
+                {% endfor %}
+
+
+                </tbody>
+
+
+            </table>
+
+
+        </div>
+
+
+        {% else %}
+
+
+        <div class="baseline">
+
+
+            <strong>
+                No scan history
+            </strong>
+
+
+            <p>
+
+                Run your first NetReconX scan
+                to create scan history.
+
+            </p>
+
+
+        </div>
+
+
+        {% endif %}
+
+
+    </div>
+
+
+</div>
+
+</body>
+
+</html>

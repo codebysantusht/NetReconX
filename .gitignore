@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.pyc
+
+scans/*.xml
+scans/*.db
+
+reports/*.html
+
+.env

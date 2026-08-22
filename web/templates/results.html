@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        NetReconX Results
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for(
+            'static',
+            filename='style.css'
+        ) }}"
+    >
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+    <!-- Header -->
+
+    <header class="hero">
+
+        <h1>
+            NetReconX
+        </h1>
+
+        <p>
+            Network Reconnaissance &
+            Vulnerability Assessment
+        </p>
+
+    </header>
+
+
+    {% if error %}
+
+
+        <!-- Error -->
+
+        <div class="card error">
+
+            <h2>
+                Scan Error
+            </h2>
+
+            <p>
+                {{ error }}
+            </p>
+
+        </div>
+
+
+    {% else %}
+
+
+        <!-- Target -->
+
+        <div class="card">
+
+            <h2>
+                Target
+            </h2>
+
+            <p class="target">
+                {{ target }}
+            </p>
+
+            <p>
+                Scan ID:
+                <strong>
+                    {{ scan_id }}
+                </strong>
+            </p>
+
+        </div>
+
+
+        <!-- Statistics -->
+
+        <div class="stats">
+
+
+            <div class="stat">
+
+                <h3>
+                    {{ hosts }}
+                </h3>
+
+                <p>
+                    Hosts
+                </p>
+
+            </div>
+
+
+            <div class="stat">
+
+                <h3>
+                    {{ open_ports }}
+                </h3>
+
+                <p>
+                    Open Ports
+                </p>
+
+            </div>
+
+
+            <div class="stat">
+
+                <h3>
+                    {{ vulnerabilities }}
+                </h3>
+
+                <p>
+                    Vulnerabilities
+                </p>
+
+            </div>
+
+
+            <div class="stat">
+
+                <h3>
+                    {{ exposed_services }}
+                </h3>
+
+                <p>
+                    Exposed Services
+                </p>
+
+            </div>
+
+
+        </div>
+
+
+        <!-- Risk Summary -->
+
+        <div class="card">
+
+            <h2>
+                Risk Summary
+            </h2>
+
+
+            <div class="risk-grid">
+
+
+                <div class="risk critical">
+
+                    <strong>
+                        {{ critical }}
+                    </strong>
+
+                    <span>
+                        Critical
+                    </span>
+
+                </div>
+
+
+                <div class="risk high">
+
+                    <strong>
+                        {{ high }}
+                    </strong>
+
+                    <span>
+                        High
+                    </span>
+
+                </div>
+
+
+                <div class="risk medium">
+
+                    <strong>
+                        {{ medium }}
+                    </strong>
+
+                    <span>
+                        Medium
+                    </span>
+
+                </div>
+
+
+                <div class="risk low">
+
+                    <strong>
+                        {{ low }}
+                    </strong>
+
+                    <span>
+                        Low
+                    </span>
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+
+        <!-- Scan Comparison -->
+
+        <div class="card">
+
+
+            <h2>
+                Scan Comparison
+            </h2>
+
+
+            {% if comparison["has_previous"] %}
+
+
+                <p class="comparison-meta">
+
+                    Previous Scan:
+
+                    <strong>
+                        {{ comparison[
+                            "previous_timestamp"
+                        ] }}
+                    </strong>
+
+                </p>
+
+
+                <div class="comparison-grid">
+
+
+                    <!-- New Ports -->
+
+                    <div class="comparison-box">
+
+                        <h3>
+                            New Ports
+                        </h3>
+
+                        {% if comparison["new_ports"] %}
+
+                            {% for item in
+                                comparison["new_ports"] %}
+
+                                <div class="change new">
+
+                                    <strong>
+                                        +
+                                        {{ item["port"] }}/
+                                        {{ item["protocol"] }}
+                                    </strong>
+
+                                    <span>
+                                        {{ item["service"] }}
+                                        {{ item["version"] }}
+                                    </span>
+
+                                </div>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <p class="none">
+                                None
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Removed Ports -->
+
+                    <div class="comparison-box">
+
+                        <h3>
+                            Removed Ports
+                        </h3>
+
+                        {% if comparison["removed_ports"] %}
+
+                            {% for item in
+                                comparison["removed_ports"] %}
+
+                                <div class="change removed">
+
+                                    <strong>
+                                        -
+                                        {{ item["port"] }}/
+                                        {{ item["protocol"] }}
+                                    </strong>
+
+                                    <span>
+                                        {{ item["service"] }}
+                                        {{ item["version"] }}
+                                    </span>
+
+                                </div>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <p class="none">
+                                None
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Service Changes -->
+
+                    <div class="comparison-box wide">
+
+                        <h3>
+                            Service / Version Changes
+                        </h3>
+
+
+                        {% if
+                            comparison[
+                                "changed_services"
+                            ]
+                        %}
+
+
+                            {% for item in
+                                comparison[
+                                    "changed_services"
+                                ]
+                            %}
+
+
+                                <div class="change changed">
+
+                                    <strong>
+
+                                        {{ item["port"] }}/
+                                        {{ item["protocol"] }}
+
+                                    </strong>
+
+
+                                    {% if
+                                        item["old_service"]
+                                        !=
+                                        item["new_service"]
+                                    %}
+
+                                        <span>
+
+                                            Service:
+
+                                            {{ item[
+                                                "old_service"
+                                            ] }}
+
+                                            →
+
+                                            {{ item[
+                                                "new_service"
+                                            ] }}
+
+                                        </span>
+
+                                    {% endif %}
+
+
+                                    {% if
+                                        item["old_version"]
+                                        !=
+                                        item["new_version"]
+                                    %}
+
+                                        <span>
+
+                                            Version:
+
+                                            {{ item[
+                                                "old_version"
+                                            ] }}
+
+                                            →
+
+                                            {{ item[
+                                                "new_version"
+                                            ] }}
+
+                                        </span>
+
+                                    {% endif %}
+
+
+                                    {% if
+                                        item["old_state"]
+                                        !=
+                                        item["new_state"]
+                                    %}
+
+                                        <span>
+
+                                            State:
+
+                                            {{ item[
+                                                "old_state"
+                                            ] }}
+
+                                            →
+
+                                            {{ item[
+                                                "new_state"
+                                            ] }}
+
+                                        </span>
+
+                                    {% endif %}
+
+
+                                </div>
+
+
+                            {% endfor %}
+
+
+                        {% else %}
+
+                            <p class="none">
+                                None
+                            </p>
+
+                        {% endif %}
+
+
+                    </div>
+
+
+                    <!-- New Findings -->
+
+                    <div class="comparison-box">
+
+                        <h3>
+                            New Findings
+                        </h3>
+
+
+                        {% if
+                            comparison[
+                                "new_findings"
+                            ]
+                        %}
+
+
+                            {% for item in
+                                comparison[
+                                    "new_findings"
+                                ]
+                            %}
+
+
+                                <div class="change finding-new">
+
+                                    <strong>
+
+                                        {{ item["risk"] }}
+
+                                    </strong>
+
+                                    <span>
+
+                                        {{ item["title"] }}
+
+                                    </span>
+
+                                    {% if item["cves"] %}
+
+                                        <small>
+
+                                            {{ item["cves"] }}
+
+                                        </small>
+
+                                    {% endif %}
+
+                                </div>
+
+
+                            {% endfor %}
+
+
+                        {% else %}
+
+                            <p class="none">
+                                None
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Resolved Findings -->
+
+                    <div class="comparison-box">
+
+                        <h3>
+                            Resolved Findings
+                        </h3>
+
+
+                        {% if
+                            comparison[
+                                "resolved_findings"
+                            ]
+                        %}
+
+
+                            {% for item in
+                                comparison[
+                                    "resolved_findings"
+                                ]
+                            %}
+
+
+                                <div class="change finding-resolved">
+
+                                    <strong>
+
+                                        {{ item["risk"] }}
+
+                                    </strong>
+
+                                    <span>
+
+                                        {{ item["title"] }}
+
+                                    </span>
+
+                                    {% if item["cves"] %}
+
+                                        <small>
+
+                                            {{ item["cves"] }}
+
+                                        </small>
+
+                                    {% endif %}
+
+                                </div>
+
+
+                            {% endfor %}
+
+
+                        {% else %}
+
+                            <p class="none">
+                                None
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+
+                </div>
+
+
+            {% else %}
+
+
+                <div class="baseline">
+
+                    <strong>
+                        Baseline Scan
+                    </strong>
+
+                    <p>
+                        No previous scan was found
+                        for this target.
+                    </p>
+
+                    <p>
+                        This scan will be used
+                        as the comparison baseline.
+                    </p>
+
+                </div>
+
+
+            {% endif %}
+
+
+        </div>
+
+
+        <!-- Security Findings -->
+
+        <div class="card">
+
+            <h2>
+                Security Findings
+            </h2>
+
+
+            {% for finding in findings %}
+
+
+                <div class="finding">
+
+
+                    <div class="finding-title">
+
+                        <span class="
+                            severity
+                            {{ finding['risk']|lower }}
+                        ">
+
+                            {{ finding["risk"] }}
+
+                        </span>
+
+
+                        <h3>
+
+                            {{ finding["title"] }}
+
+                        </h3>
+
+                    </div>
+
+
+                    <div class="finding-details">
+
+
+                        <p>
+
+                            <strong>
+                                Host:
+                            </strong>
+
+                            {{ finding["host"] }}
+
+                        </p>
+
+
+                        <p>
+
+                            <strong>
+                                Port:
+                            </strong>
+
+                            {{ finding["port"] }}/
+                            {{ finding["protocol"] }}
+
+                        </p>
+
+
+                        <p>
+
+                            <strong>
+                                Service:
+                            </strong>
+
+                            {{ finding["service"] }}
+
+                        </p>
+
+
+                        <p>
+
+                            <strong>
+                                Version:
+                            </strong>
+
+                            {{ finding["version"] }}
+
+                        </p>
+
+
+                        {% if finding["cves"] %}
+
+                            <p>
+
+                                <strong>
+                                    CVE:
+                                </strong>
+
+                                {{ finding["cves"]|join(", ") }}
+
+                            </p>
+
+                        {% endif %}
+
+
+                    </div>
+
+
+                    {% if finding["impact"] %}
+
+                        <div class="info">
+
+                            <strong>
+                                Impact
+                            </strong>
+
+                            <p>
+                                {{ finding["impact"] }}
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+
+                    {% if finding["remediation"] %}
+
+                        <div class="remediation">
+
+                            <strong>
+                                Remediation
+                            </strong>
+
+                            <p>
+                                {{ finding["remediation"] }}
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+
+                </div>
+
+
+            {% endfor %}
+
+
+        </div>
+
+
+        <!-- HTML Report -->
+
+        <div class="card report-card">
+
+            <h2>
+                Assessment Report
+            </h2>
+
+            <p>
+                A detailed HTML report has been
+                generated for this scan.
+            </p>
+
+
+            <a
+                class="button"
+                href="{{
+                    url_for(
+                        'report',
+                        filename=report_filename
+                    )
+                }}"
+                target="_blank"
+            >
+
+                Open HTML Report
+
+            </a>
+
+        </div>
+
+
+    {% endif %}
+
+
+</div>
+
+
+</body>
+
+</html>

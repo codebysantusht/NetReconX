@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        NetReconX - Dashboard
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for(
+            'static',
+            filename='style.css'
+        ) }}"
+    >
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+
+    <!-- =================================
+         Header
+         ================================= -->
+
+    <header class="hero">
+
+        <h1>
+            NetReconX
+        </h1>
+
+        <p>
+            Network Reconnaissance &
+            Vulnerability Assessment
+        </p>
+
+    </header>
+
+<nav class="top-nav">
+
+    <a href="{{ url_for('index') }}" class="active">
+        Dashboard
+    </a>
+
+    <a href="{{ url_for('history') }}">
+        Scan History
+    </a>
+
+</nav>
+
+
+    <!-- =================================
+         Dashboard Statistics
+         ================================= -->
+
+    <section class="stats">
+
+
+        <div class="stat">
+
+            <h3>
+                {{ stats.total_scans }}
+            </h3>
+
+            <p>
+                Total Scans
+            </p>
+
+        </div>
+
+
+        <div class="stat">
+
+            <h3>
+                {{ stats.total_open_ports }}
+            </h3>
+
+            <p>
+                Open Ports
+            </p>
+
+        </div>
+
+
+        <div class="stat">
+
+            <h3>
+                {{ stats.total_findings }}
+            </h3>
+
+            <p>
+                Security Findings
+            </p>
+
+        </div>
+
+
+        <div class="stat">
+
+            <h3>
+                {{ stats.high }}
+            </h3>
+
+            <p>
+                High Risk
+            </p>
+
+        </div>
+
+
+    </section>
+
+
+    <!-- =================================
+         Severity Overview
+         ================================= -->
+
+    <section class="card">
+
+        <h2>
+            Severity Overview
+        </h2>
+
+        <p class="description">
+            Security findings identified
+            across all stored scans.
+        </p>
+
+
+        <div class="risk-grid">
+
+
+            <div class="risk critical">
+
+                <strong>
+                    {{ stats.critical }}
+                </strong>
+
+                <span>
+                    Critical
+                </span>
+
+            </div>
+
+
+            <div class="risk high">
+
+                <strong>
+                    {{ stats.high }}
+                </strong>
+
+                <span>
+                    High
+                </span>
+
+            </div>
+
+
+            <div class="risk medium">
+
+                <strong>
+                    {{ stats.medium }}
+                </strong>
+
+                <span>
+                    Medium
+                </span>
+
+            </div>
+
+
+            <div class="risk low">
+
+                <strong>
+                    {{ stats.low }}
+                </strong>
+
+                <span>
+                    Low
+                </span>
+
+            </div>
+
+
+        </div>
+
+       <div class="risk-chart">
+
+    <div class="risk-bar-row">
+
+        <div class="risk-bar-label">
+            Critical
+        </div>
+
+        <div class="risk-bar-container">
+
+            <div
+                class="risk-bar critical-bar"
+                style="width: {{ 0 if stats.total_findings == 0 else (stats.critical / stats.total_findings * 100) }}%"
+            ></div>
+
+        </div>
+
+        <strong>
+            {{ stats.critical }}
+        </strong>
+
+    </div>
+
+
+    <div class="risk-bar-row">
+
+        <div class="risk-bar-label">
+            High
+        </div>
+
+        <div class="risk-bar-container">
+
+            <div
+                class="risk-bar high-bar"
+                style="width: {{ 0 if stats.total_findings == 0 else (stats.high / stats.total_findings * 100) }}%"
+            ></div>
+
+        </div>
+
+        <strong>
+            {{ stats.high }}
+        </strong>
+
+    </div>
+
+
+    <div class="risk-bar-row">
+
+        <div class="risk-bar-label">
+            Medium
+        </div>
+
+        <div class="risk-bar-container">
+
+            <div
+                class="risk-bar medium-bar"
+                style="width: {{ 0 if stats.total_findings == 0 else (stats.medium / stats.total_findings * 100) }}%"
+            ></div>
+
+        </div>
+
+        <strong>
+            {{ stats.medium }}
+        </strong>
+
+    </div>
+
+
+    <div class="risk-bar-row">
+
+        <div class="risk-bar-label">
+            Low
+        </div>
+
+        <div class="risk-bar-container">
+
+            <div
+                class="risk-bar low-bar"
+                style="width: {{ 0 if stats.total_findings == 0 else (stats.low / stats.total_findings * 100) }}%"
+            ></div>
+
+        </div>
+
+        <strong>
+            {{ stats.low }}
+        </strong>
+
+    </div>
+
+</div>
+
+    </section>
+
+
+    <!-- =================================
+         Start Security Scan
+         ================================= -->
+
+    <section class="card">
+
+        <h2>
+            Start Security Scan
+        </h2>
+
+        <p class="description">
+
+            Enter an authorized lab target
+            to begin reconnaissance.
+
+        </p>
+
+
+        <form
+            action="/scan"
+            method="POST"
+        >
+
+
+            <label for="target">
+
+                Target
+
+            </label>
+
+
+            <input
+                type="text"
+                id="target"
+                name="target"
+                placeholder="192.168.31.66"
+                required
+            >
+
+
+            <button type="submit">
+
+                Start Scan
+
+            </button>
+
+
+        </form>
+
+    </section>
+
+
+    <!-- =================================
+         Recent Scans
+         ================================= -->
+
+    <section class="card">
+
+
+        <div class="history-header">
+
+
+            <div>
+
+                <h2>
+                    Recent Scans
+                </h2>
+
+                <p class="description">
+
+                    Latest reconnaissance
+                    activity.
+
+                </p>
+
+            </div>
+
+
+            <a
+                class="button"
+                href="{{ url_for('history') }}"
+            >
+
+                View All
+
+            </a>
+
+
+        </div>
+
+
+        {% if recent_scans %}
+
+
+        <div class="table-container">
+
+
+            <table class="history-table">
+
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            ID
+                        </th>
+
+                        <th>
+                            Target
+                        </th>
+
+                        <th>
+                            Date
+                        </th>
+
+                        <th>
+                            Ports
+                        </th>
+
+                        <th>
+                            Findings
+                        </th>
+
+                        <th>
+                            Action
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+
+                {% for scan in recent_scans %}
+
+
+                    <tr>
+
+
+                        <td>
+
+                            <strong>
+                                #{{ scan[0] }}
+                            </strong>
+
+                        </td>
+
+
+                        <td>
+
+                            <code>
+                                {{ scan[1] }}
+                            </code>
+
+                        </td>
+
+
+                        <td>
+
+                            {{ scan[2] }}
+
+                        </td>
+
+
+                        <td>
+
+                            {{ scan[3] }}
+
+                        </td>
+
+
+                        <td>
+
+                            <span
+                                class="history-badge"
+                            >
+
+                                {{ scan[4] }}
+
+                            </span>
+
+                        </td>
+
+
+                        <td>
+
+                            <a
+                                class="small-button"
+                                href="{{
+                                    url_for(
+                                        'scan_details',
+                                        scan_id=scan[0]
+                                    )
+                                }}"
+                            >
+
+                                View
+
+                            </a>
+
+                        </td>
+
+
+                    </tr>
+
+
+                {% endfor %}
+
+
+                </tbody>
+
+
+            </table>
+
+
+        </div>
+
+
+        {% else %}
+
+
+        <div class="baseline">
+
+            <strong>
+                No scans yet
+            </strong>
+
+            <p>
+                Run your first NetReconX scan.
+            </p>
+
+        </div>
+
+
+        {% endif %}
+
+
+    </section>
+
+
+    <!-- =================================
+         Features
+         ================================= -->
+
+    <section class="features">
+
+
+        <div class="feature">
+
+            <h3>
+                Nmap
+            </h3>
+
+            <p>
+                Host and service discovery
+            </p>
+
+        </div>
+
+
+        <div class="feature">
+
+            <h3>
+                NSE
+            </h3>
+
+            <p>
+                Security vulnerability checks
+            </p>
+
+        </div>
+
+
+        <div class="feature">
+
+            <h3>
+                Risk Analysis
+            </h3>
+
+            <p>
+                Automated security
+                severity classification
+            </p>
+
+        </div>
+
+
+        <div class="feature">
+
+            <h3>
+                Reporting
+            </h3>
+
+            <p>
+                Professional HTML reports
+            </p>
+
+        </div>
+
+
+    </section>
+
+
+</div>
+
+</body>
+
+</html>
