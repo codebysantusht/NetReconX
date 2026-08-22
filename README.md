@@ -74,15 +74,15 @@ It automates network scanning, service detection, NSE-based vulnerability identi
 
 ![NetReconX Dashboard](screenshots/Screenshot_2026-08-22_10_54_57.png)
 
-### Scan Results
+### Scan History
 
 ![NetReconX Scan History](screenshots/Screenshot_2026-08-22_10_55_26.png)
 
-### Scan History
+### Scan Details
 
 ![NetReconX Scan Details](screenshots/Screenshot_2026-08-22_10_55_55.png)
 
-### Scan Details
+### Scan Results
 
 ![NetReconX Scan Results](screenshots/Screenshot_2026-08-22_10_56_25.png)
 
